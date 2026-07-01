@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic identity: a governance field guide</title>
+<meta name="description" content="A field guide to agentic identity risks, controls, and regulatory mapping across the agent lifecycle: register, authorize, act, monitor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --ink:#0F1720;
+    --ink-2:#172230;
+    --ink-3:#1E2B3B;
+    --paper:#F4F1E8;
+    --paper-dim:#ACA89C;
+    --border:rgba(244,241,232,0.12);
+    --border-strong:rgba(244,241,232,0.24);
+    --rust:#C1440E;
+    --rust-tint:rgba(193,68,14,0.14);
+    --rust-text:#FF8B5E;
+    --teal:#0F6E56;
+    --teal-tint:rgba(29,158,117,0.14);
+    --teal-text:#54DDB0;
+    --gold:#B8860B;
+    --gold-tint:rgba(184,134,11,0.14);
+    --gold-text:#E9C468;
+    --disp:'Space Grotesk',sans-serif;
+    --body:'Source Serif 4',Georgia,serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--ink);color:var(--paper);
+    font-family:var(--body);line-height:1.7;font-size:17px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--gold-text)}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+
+  /* Hero */
+  .hero{padding:88px 0 56px;border-bottom:1px solid var(--border)}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:0.14em;color:var(--gold-text);
+    display:flex;align-items:center;gap:10px;margin-bottom:22px;text-transform:uppercase;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--gold-text)}
+  h1{
+    font-family:var(--disp);font-weight:600;font-size:clamp(32px,5vw,50px);
+    line-height:1.08;margin:0 0 20px;letter-spacing:-0.01em;
+  }
+  .dek{font-size:19px;color:var(--paper-dim);max-width:560px;margin:0 0 28px}
+  .metarow{display:flex;gap:24px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--paper-dim)}
+  .metarow span{display:flex;align-items:center;gap:6px}
+  .metarow i{font-size:14px;color:var(--gold-text)}
+
+  /* Checkpoint nav */
+  nav.checkpoints{
+    position:sticky;top:0;z-index:10;background:rgba(15,23,32,0.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+  }
+  .cp-row{display:flex;overflow-x:auto;gap:0}
+  .cp{
+    flex:1;min-width:140px;display:flex;align-items:center;gap:8px;
+    padding:14px 16px;font-family:var(--mono);font-size:13px;color:var(--paper-dim);
+    text-decoration:none;border-right:1px solid var(--border);white-space:nowrap;
+    transition:background .15s ease,color .15s ease;
+  }
+  .cp:last-child{border-right:none}
+  .cp i{font-size:16px}
+  .cp:hover,.cp.active{background:var(--ink-2);color:var(--paper)}
+  .cp.active{box-shadow:inset 0 -2px 0 var(--gold-text)}
+
+  main{padding:56px 0 20px}
+  .intro{color:var(--paper-dim);font-size:16px;margin-bottom:56px;padding-bottom:40px;border-bottom:1px solid var(--border)}
+
+  /* Case file section */
+  .case-file{
+    margin-bottom:64px;opacity:0;transform:translateY(14px);
+    transition:opacity .5s ease,transform .5s ease;
+  }
+  .case-file.visible{opacity:1;transform:translateY(0)}
+  .cf-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:8px}
+  .seal{
+    width:56px;height:56px;border-radius:50%;flex-shrink:0;
+    border:2px solid var(--gold-text);display:flex;align-items:center;justify-content:center;
+    position:relative;transform:rotate(-4deg);background:var(--ink-2);
+  }
+  .seal::after{
+    content:"";position:absolute;inset:4px;border:1px solid var(--gold-text);border-radius:50%;opacity:.5;
+  }
+  .seal i{font-size:22px;color:var(--gold-text)}
+  .cf-stage{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--paper-dim);text-transform:uppercase;margin-bottom:4px}
+  .cf-title{font-family:var(--disp);font-weight:600;font-size:28px;margin:0 0 6px;letter-spacing:-0.01em}
+  .cf-def{color:var(--paper-dim);font-size:16px;max-width:520px}
+
+  /* requirement chips */
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:28px 0 32px}
+  .chip{background:var(--ink-2);border:1px solid var(--border);border-radius:10px;padding:12px 12px}
+  .chip i{font-size:15px;color:var(--gold-text);margin-bottom:6px;display:block}
+  .chip-t{font-family:var(--disp);font-weight:500;font-size:13px;line-height:1.3;margin-bottom:4px}
+  .chip-d{font-size:12.5px;color:var(--paper-dim);line-height:1.4;font-family:var(--mono)}
+
+  /* exhibit cards */
+  .exhibit{
+    border:1px solid var(--border-strong);border-radius:12px;padding:22px 24px;margin-bottom:16px;
+    position:relative;background:var(--ink-2);
+  }
+  .exhibit.risk{border-left:3px solid var(--rust)}
+  .exhibit.control{border-left:3px solid var(--teal)}
+  .exhibit-tag{
+    position:absolute;top:-11px;right:20px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+    padding:3px 10px;border-radius:20px;text-transform:uppercase;border:1px solid;
+  }
+  .exhibit.risk .exhibit-tag{background:var(--ink);color:var(--rust-text);border-color:var(--rust)}
+  .exhibit.control .exhibit-tag{background:var(--ink);color:var(--teal-text);border-color:var(--teal)}
+  .exhibit-title{font-family:var(--disp);font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .exhibit.risk .exhibit-title{color:var(--rust-text)}
+  .exhibit.control .exhibit-title{color:var(--teal-text)}
+  .exhibit .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--paper-dim);margin:14px 0 4px}
+  .exhibit .lbl:first-of-type{margin-top:0}
+  .exhibit p{margin:0;font-size:15.5px;color:var(--paper)}
+  .exhibit ul{margin:2px 0 0;padding-left:20px;font-size:15.5px;color:var(--paper)}
+  .exhibit li{margin-bottom:4px}
+
+  /* regulatory strip */
+  .reg-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+  .reg-seal{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--ink-3)}
+  .reg-name{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.05em;color:var(--gold-text);display:flex;align-items:center;gap:6px;margin-bottom:6px;text-transform:uppercase}
+  .reg-name i{font-size:14px}
+  .reg-text{font-size:13.5px;color:var(--paper-dim);line-height:1.55}
+
+  footer{border-top:1px solid var(--border);padding:48px 0 80px;margin-top:40px}
+  footer h2{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:16px}
+  .sources{list-style:none;padding:0;margin:0;font-family:var(--mono);font-size:13.5px;line-height:2.1}
+  .sources a{text-decoration:none;border-bottom:1px solid rgba(232,196,104,0.3)}
+  .sources a:hover{border-bottom-color:var(--gold-text)}
+  .disclaimer{margin-top:32px;font-size:13.5px;color:var(--paper-dim);max-width:600px}
+
+  @media (max-width:640px){
+    .chips{grid-template-columns:repeat(2,1fr)}
+    .reg-strip{grid-template-columns:1fr}
+    .hero{padding:56px 0 40px}
+    .cf-head{gap:14px}
+    .seal{width:46px;height:46px}
+    .seal i{font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .case-file{transition:none;opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Governance field guide · agentic identity</div>
+    <h1>Every agent needs a paper trail before it gets a passport.</h1>
+    <p class="dek">A working reference for the four checkpoints in an agent's lifecycle — register, authorize, act, monitor — mapped to the risk at each one, the control that answers it, and where NIST, the EU AI Act, and ISO already have something to say about it.</p>
+    <div class="metarow">
+      <span><i class="ti ti-calendar"></i>Last verified July 2026</span>
+      <span><i class="ti ti-shield-check"></i>Sourced from primary standards and filings</span>
+    </div>
+  </div>
+</header>
+
+<nav class="checkpoints">
+  <div class="wrap">
+    <div class="cp-row" id="cprow">
+      <a href="#register" class="cp" data-target="register"><i class="ti ti-fingerprint"></i>01 Register</a>
+      <a href="#authorize" class="cp" data-target="authorize"><i class="ti ti-key"></i>02 Authorize</a>
+      <a href="#act" class="cp" data-target="act"><i class="ti ti-bolt"></i>03 Act</a>
+      <a href="#monitor" class="cp" data-target="monitor"><i class="ti ti-eye"></i>04 Monitor</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <p class="intro">Agentic systems increasingly act with real authority — reading data, calling tools, moving money — without a human in the loop for every step. Traditional identity and access management was built for people logging in and static service accounts, not for something that can spawn sub-tasks, chain into other agents, and improvise its own path to a goal. This guide walks the four checkpoints where governance actually has to intervene, what goes wrong at each one, and what a working control looks like.</p>
+
+    <section class="case-file" id="register">
+      <div class="cf-head">
+        <div class="seal"><i class="ti ti-fingerprint"></i></div>
+        <div>
+          <div class="cf-stage">Checkpoint 01</div>
+          <h2 class="cf-title">Register</h2>
+          <p class="cf-def">An agent becomes a first-class identity object before it can access anything.</p>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><i class="ti ti-id-badge-2"></i><div class="chip-t">1. Identity and lineage</div><div class="chip-d">Unique ID, version history, creation record</div></div>
+        <div class="chip"><i class="ti ti-users"></i><div class="chip-t">2. Ownership</div><div class="chip-d">A named accountable team, not a project</div></div>
+        <div class="chip"><i class="ti ti-list-check"></i><div class="chip-t">3. Capability declaration</div><div class="chip-d">Every tool, API and dataset it will request</div></div>
+        <div class="chip"><i class="ti ti-lock"></i><div class="chip-t">4. Registration gate</div><div class="chip-d">No credentials issued until approved</div></div>
+      </div>
+
+      <div class="exhibit risk">
+        <span class="exhibit-tag">Risk</span>
+        <div class="exhibit-title"><i class="ti ti-alert-triangle"></i>Shadow agents</div>
+        <div class="lbl">What it means</div><p>Agents deployed without going through the registry, invisible to security and IT.</p>
+        <div class="lbl">Example</div>
+        <ul>
+          <li>A developer wires a coding assistant into a repo with write access, without a security review.</li>
+          <li>A team connects an email-drafting agent directly to CRM data using a personal API key.</li>
+        </ul>
+        <div class="lbl">Why it matters</div><p>You can't apply least privilege, monitor behavior, or revoke access for something you don't know exists. Every unregistered agent is an unmanaged attack surface.</p>
+      </div>
+
+      <div class="exhibit control">
+        <span class="exhibit-tag">Control</span>
+        <div class="exhibit-title"><i class="ti ti-shield-check"></i>Agent registry</div>
+        <div class="lbl">What it does</div><p>A mandatory, central system of record. No agent gets credentials without an entry.</p>
+        <div class="lbl">Example</div><p>Cisco's Duo agent identity platform, shown at RSAC 2026, registers agents as first-class identity objects with their own policies and lifecycle management, enforced through an AI gateway.</p>
+        <div class="lbl">How it works</div><p>Provisioning systems are configured to refuse to issue API keys or tokens to any agent lacking a registry ID, so the registry becomes the only door in.</p>
+      </div>
+
+      <div class="reg-strip">
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-shield"></i>NIST</div><div class="reg-text">NCCoE's Feb 2026 concept paper on agent identity treats a governed inventory as foundational, building on the existing OAuth 2.0 framework.</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-scale"></i>EU AI Act</div><div class="reg-text">Article 9 (risk management) and Article 12 (record-keeping) require high-risk systems to be traceable from design onward — registration is where that starts.</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-certificate"></i>ISO</div><div class="reg-text">ISO/IEC 42001 Annex A objectives A.3–A.5 expect a documented AI system inventory with clear ownership.</div></div>
+      </div>
+    </section>
+
+    <section class="case-file" id="authorize">
+      <div class="cf-head">
+        <div class="seal"><i class="ti ti-key"></i></div>
+        <div>
+          <div class="cf-stage">Checkpoint 02</div>
+          <h2 class="cf-title">Authorize</h2>
+          <p class="cf-def">Scoped, time-bound permissions tied to what the agent actually needs.</p>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><i class="ti ti-adjustments-horizontal"></i><div class="chip-t">1. Least-privilege scoping</div><div class="chip-d">Permissions match declared capabilities exactly</div></div>
+        <div class="chip"><i class="ti ti-certificate"></i><div class="chip-t">2. Signed mandates</div><div class="chip-d">Each grant is a signed, auditable credential</div></div>
+        <div class="chip"><i class="ti ti-clock"></i><div class="chip-t">3. Expiration by default</div><div class="chip-d">Every grant carries a TTL, nothing is permanent</div></div>
+        <div class="chip"><i class="ti ti-user-check"></i><div class="chip-t">4. Step-up approval</div><div class="chip-d">Higher-risk actions require human sign-off</div></div>
+      </div>
+
+      <div class="exhibit risk">
+        <span class="exhibit-tag">Risk</span>
+        <div class="exhibit-title"><i class="ti ti-alert-triangle"></i>Scope drift</div>
+        <div class="lbl">What it means</div><p>An agent's effective permissions grow past what was originally authorized, usually silently.</p>
+        <div class="lbl">Example</div>
+        <ul>
+          <li>An agent scoped to read support tickets is repurposed for a project needing write access, and the broader grant is never revoked.</li>
+          <li>Agent A calls agent B, and inherits B's higher-privilege token for the rest of the task.</li>
+        </ul>
+        <div class="lbl">Why it matters</div><p>Agents get reused for new tasks or chained to other agents, and each reuse can add access that never gets re-reviewed. Over time, "read tickets" quietly becomes "write anything."</p>
+      </div>
+
+      <div class="exhibit control">
+        <span class="exhibit-tag">Control</span>
+        <div class="exhibit-title"><i class="ti ti-shield-check"></i>Signed grants</div>
+        <div class="lbl">What it does</div><p>Every permission is a discrete, expiring, cryptographically verifiable credential, not a standing role.</p>
+        <div class="lbl">Example</div><p>Google's AP2 protocol represents each purchase as three signed mandates — Intent, Cart and Payment — so an agent can never exceed what the user actually authorized.</p>
+        <div class="lbl">How it works</div><p>Modeled on mandate-based standards like AP2, or scoped OAuth tokens with short TTLs — auditable, revocable, never broader than declared.</p>
+      </div>
+
+      <div class="reg-strip">
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-shield"></i>NIST</div><div class="reg-text">The NCCoE paper recommends token-based, scoped authorization for agents rather than cloning static human accounts.</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-scale"></i>EU AI Act</div><div class="reg-text">Article 14 (human oversight) requires measures proportionate to a system's autonomy — step-up approval directly implements this.</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-certificate"></i>ISO</div><div class="reg-text">ISO/IEC 42001 ties operational controls (Clause 8.2) to the risk assessment in Clause 6.1.</div></div>
+      </div>
+    </section>
+
+    <section class="case-file" id="act">
+      <div class="cf-head">
+        <div class="seal"><i class="ti ti-bolt"></i></div>
+        <div>
+          <div class="cf-stage">Checkpoint 03</div>
+          <h2 class="cf-title">Act</h2>
+          <p class="cf-def">The agent executes, calling tools and data through one governed path.</p>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><i class="ti ti-route"></i><div class="chip-t">1. Single choke point</div><div class="chip-d">Every call routes through one gateway, e.g. MCP</div></div>
+        <div class="chip"><i class="ti ti-shield-lock"></i><div class="chip-t">2. Policy-as-code gates</div><div class="chip-d">Rules block out-of-scope actions before they run</div></div>
+        <div class="chip"><i class="ti ti-scan"></i><div class="chip-t">3. Input validation</div><div class="chip-d">Untrusted content the agent reads gets screened</div></div>
+        <div class="chip"><i class="ti ti-file-text"></i><div class="chip-t">4. Full action logging</div><div class="chip-d">Agent ID, action, target and outcome, every time</div></div>
+      </div>
+
+      <div class="exhibit risk">
+        <span class="exhibit-tag">Risk</span>
+        <div class="exhibit-title"><i class="ti ti-alert-triangle"></i>MCP bypass</div>
+        <div class="lbl">What it means</div><p>An agent, or its integration, skips the governed gateway and reaches a system directly.</p>
+        <div class="lbl">Example</div>
+        <ul>
+          <li>A developer hardcodes an API key into an agent's environment instead of routing through the MCP server.</li>
+          <li>A legacy integration predates the gateway rollout and still offers a direct path in.</li>
+        </ul>
+        <div class="lbl">Why it matters</div><p>Every control built into the gateway — policy enforcement, rate limits, logging — only applies to traffic that goes through it. A bypass is invisible to all of them at once.</p>
+      </div>
+
+      <div class="exhibit control">
+        <span class="exhibit-tag">Control</span>
+        <div class="exhibit-title"><i class="ti ti-shield-check"></i>Policy gates</div>
+        <div class="lbl">What it does</div><p>Intercepts every action request and evaluates it against scope and policy before allowing execution.</p>
+        <div class="lbl">Example</div><p>Microsoft's open-source Agent Governance Toolkit (April 2026) uses execution rings modeled on CPU privilege levels, plus kill switches and circuit breakers, to enforce policy at runtime.</p>
+        <div class="lbl">How it works</div><p>Policy-as-code engines using attribute-based rules check purpose, risk level and delegation chain in real time, blocking anything outside the signed mandate.</p>
+      </div>
+
+      <div class="reg-strip">
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-shield"></i>NIST</div><div class="reg-text">Maps to the AI RMF's Manage function and to OWASP's Top 10 for Agentic Applications (ASI03: identity and privilege abuse).</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-scale"></i>EU AI Act</div><div class="reg-text">Article 15 (accuracy, robustness and cybersecurity) requires resistance to unauthorized attempts to alter system behavior.</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-certificate"></i>ISO</div><div class="reg-text">ISO/IEC 42001 Annex A.6 (data) and A.8 (use of AI systems) call for controlled access paths.</div></div>
+      </div>
+    </section>
+
+    <section class="case-file" id="monitor">
+      <div class="cf-head">
+        <div class="seal"><i class="ti ti-eye"></i></div>
+        <div>
+          <div class="cf-stage">Checkpoint 04</div>
+          <h2 class="cf-title">Monitor</h2>
+          <p class="cf-def">Behavior is watched against a baseline, with a tested kill switch.</p>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><i class="ti ti-chart-line"></i><div class="chip-t">1. Behavioral baselining</div><div class="chip-d">Define what normal looks like, per agent</div></div>
+        <div class="chip"><i class="ti ti-radar-2"></i><div class="chip-t">2. Anomaly detection</div><div class="chip-d">Flag deviations: new endpoints, odd hours, volume</div></div>
+        <div class="chip"><i class="ti ti-bell"></i><div class="chip-t">3. Incident routing</div><div class="chip-d">Alerts feed the existing SOC or SIEM workflow</div></div>
+        <div class="chip"><i class="ti ti-power"></i><div class="chip-t">4. Tested kill switch</div><div class="chip-d">Instant suspension, verified before it's needed</div></div>
+      </div>
+
+      <div class="exhibit risk">
+        <span class="exhibit-tag">Risk</span>
+        <div class="exhibit-title"><i class="ti ti-alert-triangle"></i>Hidden misuse</div>
+        <div class="lbl">What it means</div><p>Malicious agent activity looks almost identical to legitimate activity, which makes it very hard to catch.</p>
+        <div class="lbl">Example</div>
+        <ul>
+          <li>A compromised agent uses its legitimate credentials to exfiltrate data slowly, at a rate indistinguishable from normal use.</li>
+          <li>An agent manipulated by injected content takes an action within its technical scope but against the user's actual intent.</li>
+        </ul>
+        <div class="lbl">Why it matters</div><p>Industry data on automated web traffic finds as little as half a percentage point separating benign from malicious automation. Bot-detection heuristics built for a clearer line don't hold up.</p>
+      </div>
+
+      <div class="exhibit control">
+        <span class="exhibit-tag">Control</span>
+        <div class="exhibit-title"><i class="ti ti-shield-check"></i>Runtime watch</div>
+        <div class="lbl">What it does</div><p>Continuous behavioral monitoring with drift detection and a kill switch that's actually been tested.</p>
+        <div class="lbl">Example</div><p>HUMAN Security's platform found only half a percentage point separating benign from malicious automation across its dataset — exactly the gap continuous monitoring is built to close.</p>
+        <div class="lbl">How it works</div><p>SIEM integration plus anomaly scoring; some implementations add execution rings and circuit breakers to contain a misbehaving agent automatically.</p>
+      </div>
+
+      <div class="reg-strip">
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-shield"></i>NIST</div><div class="reg-text">AI RMF's Measure and Manage functions require continuous monitoring; the NCCoE paper calls out revocation latency specifically.</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-scale"></i>EU AI Act</div><div class="reg-text">Article 72 requires collecting and analyzing performance data throughout deployment; Article 73 requires reporting serious incidents.</div></div>
+        <div class="reg-seal"><div class="reg-name"><i class="ti ti-certificate"></i>ISO</div><div class="reg-text">ISO/IEC 42001 Clauses 9 and 10 require ongoing monitoring and a documented path to corrective action.</div></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://ap2-protocol.org/" target="_blank" rel="noopener">Agent Payments Protocol (AP2) — ap2-protocol.org</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://www.nccoe.nist.gov/sites/default/files/2026-02/accelerating-the-adoption-of-software-and-ai-agent-identity-and-authorization-concept-paper.pdf" target="_blank" rel="noopener">NIST NCCoE — Agent Identity and Authorization Concept Paper, Feb 2026</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://artificialintelligenceact.eu/article/9/" target="_blank" rel="noopener">EU AI Act — Article 9, Risk Management System</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://artificialintelligenceact.eu/article/12/" target="_blank" rel="noopener">EU AI Act — Article 12, Record-Keeping</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://artificialintelligenceact.eu/article/14/" target="_blank" rel="noopener">EU AI Act — Article 14, Human Oversight</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://artificialintelligenceact.eu/chapter/3/" target="_blank" rel="noopener">EU AI Act — Chapter III, High-Risk AI Systems (incl. Article 15)</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://artificialintelligenceact.eu/article/72/" target="_blank" rel="noopener">EU AI Act — Article 72, Post-Market Monitoring</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://www.iso.org/standard/42001" target="_blank" rel="noopener">ISO/IEC 42001:2023 — AI Management Systems</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://labs.cloudsecurityalliance.org/agentic/agentic-agent-registry-specification-v1/" target="_blank" rel="noopener">Cloud Security Alliance — Agent Registry Specification v1</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://venturebeat.com/security/cisco-crowdstrike-rsac-2026-agent-identity-iam-gap-maturity-model" target="_blank" rel="noopener">VentureBeat — Agent identity at RSAC 2026</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://newsletter.agentbuild.ai/p/how-to-build-an-ai-agent-registry-408" target="_blank" rel="noopener">How to Build an AI Agent Registry — Microsoft Agent Governance Toolkit</a></li>
+      <li><i class="ti ti-external-link" aria-hidden="true"></i> <a href="https://www.humansecurity.com/learn/resources/2026-state-of-ai-traffic-cyberthreat-benchmarks/" target="_blank" rel="noopener">HUMAN Security — 2026 State of AI Traffic and Cyberthreat Benchmark Report</a></li>
+    </ul>
+    <p class="disclaimer">This is a working reference, not legal advice. Regulatory citations reflect the source text as of the last-verified date above; obligations under the EU AI Act, ISO/IEC 42001, and NIST guidance depend on system classification and jurisdiction, and should be confirmed against current text before compliance decisions are made.</p>
+  </div>
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('.case-file');
+  const pills = document.querySelectorAll('.cp');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  sections.forEach(s => revealObs.observe(s));
+  if (reduced) sections.forEach(s => s.classList.add('visible'));
+
+  const navObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const id = entry.target.id;
+      const pill = document.querySelector(`.cp[data-target="${id}"]`);
+      if (!pill) return;
+      if (entry.isIntersecting) {
+        pills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => navObs.observe(s));
+</script>
+
+</body>
+</html>
